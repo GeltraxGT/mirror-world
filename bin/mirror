@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Mirror World CLI: `mirror demo` | `mirror bench`.
+
+Exit codes (CONTRACT.md):
+  0  success
+  2  core missing (mirrorworld/physical.py / twin.py, Slice A, not present)
+     -- the benchmark/demo are never faked
+  1  usage error or other failure
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+from mirrorworld import sim  # noqa: E402
+
+USAGE = "usage: mirror <demo|bench>"
+
+
+def _core_missing() -> int:
+    print(
+        "error: mirrorworld core (physical.py / twin.py) is not available; "
+        "cannot run against a missing twin. Merge Slice A first.",
+        file=sys.stderr,
+    )
+    return 2
+
+
+def demo() -> int:
+    """Short twin-vs-real run: leak injected at t=120, what-if gate at end."""
+    if not sim.CORE_AVAILABLE:
+        return _core_missing()
+    from mirrorworld.physical import Fault, PhysicalSystem
+    from mirrorworld.twin import DigitalTwin
+
+    plant = PhysicalSystem(seed=42, faults=(Fault("leak", 120.0, 2.5),))
+    twin = DigitalTwin()
+    rng = random.Random(1042)
+    observation = plant.observe(rng)
+    twin.sync(observation, sim.controller(observation), 1.0)
+
+    print("Mirror World demo: heated tank, leak of 2.5 L/s from t=120s")
+    print("  t   true level  twin level   score  alarm")
+    for _ in range(300):
+        controls = sim.controller(observation)
+        plant.step(1.0, controls)
+        observation = plant.observe(rng)
+        sync = twin.sync(observation, controls, 1.0)
+        if int(plant.t) % 30 == 0 or sync["alarm_changed"]:
+            print(
+                f"{plant.t:5.0f}  {plant.state['level']:10.1f}  "
+                f"{twin.state['level']:10.1f}  {sync['score']:6.2f}  "
+                f"{'ALARM' if sync['alarm'] else '-'}"
+            )
+
+    dangerous = [{"pump": 1.0, "heater": 1.0, "valve": 0.0}] * 300
+    result = twin.what_if(dangerous, dt=1.0)
+    print(
+        "what-if (heater full, valve shut, pump full, 300s) on the twin "
+        "before touching the real system:"
+    )
+    print(f"  violations: {result['violations'] or 'none'}")
+    print(
+        f"  max_level={result['max_level']:.1f} max_temp={result['max_temp']:.1f} "
+        f"max_pressure={result['max_pressure']:.1f}"
+    )
+    return 0
+
+
+def bench() -> int:
+    """Run the benchmark, write bench/results.json, print a table."""
+    if not sim.CORE_AVAILABLE:
+        return _core_missing()
+    try:
+        results = sim.run_benchmark()
+    except sim.CoreMissingError:
+        return _core_missing()
+
+    out = REPO_ROOT / "bench" / "results.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Mirror World benchmark (seed={results['seed']}, "
+          f"duration={results['duration_s']}s, fault at t=600s)")
+    print(f"{'scenario':<16} {'detect delay':>12} {'alarm ticks':>11} "
+          f"{'false pre':>9} {'twin RMSE lvl':>13} {'persist RMSE':>12} "
+          f"{'drift lvl':>9}")
+    for name, report in results["scenarios"].items():
+        alarm = report["alarm"]
+        delay = alarm["detection_delay_s"]
+        delay_s = f"{delay:.0f}s" if delay is not None else "-"
+        rmse = report["prediction_rmse"]
+        print(
+            f"{name:<16} {delay_s:>12} {alarm['alarm_ticks']:>11} "
+            f"{alarm['false_alarm_ticks_before_fault']:>9} "
+            f"{rmse['twin']['level']:>13.2f} "
+            f"{rmse['persistence']['level']:>12.2f} "
+            f"{report['drift']['level']:>9.2f}"
+        )
+    agg = results["aggregate"]
+    precision = agg["alarm_precision"]
+    recall = agg["alarm_recall"]
+    print(
+        "alarm precision/recall (tick-level, fault scenarios): "
+        f"{precision if precision is None else round(precision, 3)} / "
+        f"{recall if recall is None else round(recall, 3)}"
+    )
+    print(f"wrote {out.relative_to(REPO_ROOT)}")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[1] not in ("demo", "bench"):
+        print(USAGE, file=sys.stderr)
+        return 1
+    try:
+        return demo() if argv[1] == "demo" else bench()
+    except Exception as exc:  # honest failure, not a traceback dump
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
