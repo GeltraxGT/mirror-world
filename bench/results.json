@@ -1,0 +1,281 @@
+{
+  "seed": 42,
+  "duration_s": 1800,
+  "dt_s": 1.0,
+  "fault_start_s": 600.0,
+  "controller": "Proportional controller on the noisy observation, shared by all scenarios: e=(500-level_obs)/500; pump=clamp(0.5+e); valve=clamp(0.5-e); heater=clamp(0.5+(55-temp_obs)/20); all controls clamped to 0..1.",
+  "scenarios": {
+    "nominal": {
+      "fault": null,
+      "prediction_rmse": {
+        "horizon_s": 60.0,
+        "samples": 29,
+        "twin": {
+          "level": 4.39042746098063,
+          "temp": 0.44468358448303746,
+          "pressure": 0.46688066036486503
+        },
+        "persistence": {
+          "level": 2.305049309849279,
+          "temp": 0.2339797064863896,
+          "pressure": 0.6591773151091489
+        }
+      },
+      "alarm": {
+        "first_alarm_t": null,
+        "detection_delay_s": null,
+        "alarm_ticks": 0,
+        "false_alarm_ticks_before_fault": 0
+      },
+      "drift": {
+        "level": 0.8029126112608161,
+        "temp": 0.08080925088902749,
+        "pressure": 0.2141752665219708
+      },
+      "what_if": {
+        "at_t": 300.0,
+        "dangerous": {
+          "violations": [
+            "level>950",
+            "pressure>200",
+            "temp>85"
+          ],
+          "min_level": 517.94451241134,
+          "max_level": 1000.0,
+          "max_temp": 88.93413148382602,
+          "max_pressure": 220.0
+        },
+        "safe": {
+          "violations": [],
+          "min_level": 509.57962754123054,
+          "max_level": 517.94451241134,
+          "max_temp": 55.06233818527619,
+          "max_pressure": 147.96291939841888
+        }
+      }
+    },
+    "leak": {
+      "fault": {
+        "kind": "leak",
+        "start": 600.0,
+        "magnitude": 2.5
+      },
+      "prediction_rmse": {
+        "horizon_s": 60.0,
+        "samples": 29,
+        "twin": {
+          "level": 125.01654283001741,
+          "temp": 0.4189399581542877,
+          "pressure": 8.7176356646698
+        },
+        "persistence": {
+          "level": 13.35409802426013,
+          "temp": 0.2325683311210966,
+          "pressure": 1.3280977015048407
+        }
+      },
+      "alarm": {
+        "first_alarm_t": 608.0,
+        "detection_delay_s": 8.0,
+        "alarm_ticks": 1193,
+        "false_alarm_ticks_before_fault": 0
+      },
+      "drift": {
+        "level": 3.3237437592376176,
+        "temp": 0.08052165484132172,
+        "pressure": 0.21259471666959975
+      },
+      "what_if": {
+        "at_t": 300.0,
+        "dangerous": {
+          "violations": [
+            "level>950",
+            "pressure>200",
+            "temp>85"
+          ],
+          "min_level": 517.94451241134,
+          "max_level": 1000.0,
+          "max_temp": 88.93413148382602,
+          "max_pressure": 220.0
+        },
+        "safe": {
+          "violations": [],
+          "min_level": 509.57962754123054,
+          "max_level": 517.94451241134,
+          "max_temp": 55.06233818527619,
+          "max_pressure": 147.96291939841888
+        }
+      }
+    },
+    "pump_degraded": {
+      "fault": {
+        "kind": "pump_degraded",
+        "start": 600.0,
+        "magnitude": 0.8
+      },
+      "prediction_rmse": {
+        "horizon_s": 60.0,
+        "samples": 29,
+        "twin": {
+          "level": 256.92698449022095,
+          "temp": 1.3404401390809,
+          "pressure": 16.816526624210216
+        },
+        "persistence": {
+          "level": 22.39775868499224,
+          "temp": 0.24940420092327445,
+          "pressure": 1.9443010127458218
+        }
+      },
+      "alarm": {
+        "first_alarm_t": 607.0,
+        "detection_delay_s": 7.0,
+        "alarm_ticks": 1194,
+        "false_alarm_ticks_before_fault": 0
+      },
+      "drift": {
+        "level": 6.5424821176317485,
+        "temp": 0.10004406619055857,
+        "pressure": 0.2187369584439074
+      },
+      "what_if": {
+        "at_t": 300.0,
+        "dangerous": {
+          "violations": [
+            "level>950",
+            "pressure>200",
+            "temp>85"
+          ],
+          "min_level": 517.94451241134,
+          "max_level": 1000.0,
+          "max_temp": 88.93413148382602,
+          "max_pressure": 220.0
+        },
+        "safe": {
+          "violations": [],
+          "min_level": 509.57962754123054,
+          "max_level": 517.94451241134,
+          "max_temp": 55.06233818527619,
+          "max_pressure": 147.96291939841888
+        }
+      }
+    },
+    "heater_stuck": {
+      "fault": {
+        "kind": "heater_stuck",
+        "start": 600.0,
+        "magnitude": 1.0
+      },
+      "prediction_rmse": {
+        "horizon_s": 60.0,
+        "samples": 29,
+        "twin": {
+          "level": 4.39042746098063,
+          "temp": 29.754828718348442,
+          "pressure": 21.782189236873815
+        },
+        "persistence": {
+          "level": 2.305049309849279,
+          "temp": 3.873512515585631,
+          "pressure": 3.1633374847786073
+        }
+      },
+      "alarm": {
+        "first_alarm_t": 608.0,
+        "detection_delay_s": 8.0,
+        "alarm_ticks": 1193,
+        "false_alarm_ticks_before_fault": 0
+      },
+      "drift": {
+        "level": 0.8029126112608161,
+        "temp": 1.0189430571841993,
+        "pressure": 0.27617263403851566
+      },
+      "what_if": {
+        "at_t": 300.0,
+        "dangerous": {
+          "violations": [
+            "level>950",
+            "pressure>200",
+            "temp>85"
+          ],
+          "min_level": 517.94451241134,
+          "max_level": 1000.0,
+          "max_temp": 88.93413148382602,
+          "max_pressure": 220.0
+        },
+        "safe": {
+          "violations": [],
+          "min_level": 509.57962754123054,
+          "max_level": 517.94451241134,
+          "max_temp": 55.06233818527619,
+          "max_pressure": 147.96291939841888
+        }
+      }
+    },
+    "sensor_drift": {
+      "fault": {
+        "kind": "sensor_drift",
+        "start": 600.0,
+        "magnitude": 0.05
+      },
+      "prediction_rmse": {
+        "horizon_s": 60.0,
+        "samples": 29,
+        "twin": {
+          "level": 27.460020046399475,
+          "temp": 0.42604311009448276,
+          "pressure": 2.391890338125965
+        },
+        "persistence": {
+          "level": 30.093508438983534,
+          "temp": 0.23372584093783821,
+          "pressure": 0.6921316780688681
+        }
+      },
+      "alarm": {
+        "first_alarm_t": 1113.0,
+        "detection_delay_s": 513.0,
+        "alarm_ticks": 688,
+        "false_alarm_ticks_before_fault": 0
+      },
+      "drift": {
+        "level": 20.198133121801344,
+        "temp": 0.08084640616178686,
+        "pressure": 0.3065487211154624
+      },
+      "what_if": {
+        "at_t": 300.0,
+        "dangerous": {
+          "violations": [
+            "level>950",
+            "pressure>200",
+            "temp>85"
+          ],
+          "min_level": 517.94451241134,
+          "max_level": 1000.0,
+          "max_temp": 88.93413148382602,
+          "max_pressure": 220.0
+        },
+        "safe": {
+          "violations": [],
+          "min_level": 509.57962754123054,
+          "max_level": 517.94451241134,
+          "max_temp": 55.06233818527619,
+          "max_pressure": 147.96291939841888
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "alarm_precision": 1.0,
+    "alarm_recall": 0.8884263114071607,
+    "tick_counts": {
+      "tp": 4268,
+      "fp": 0,
+      "fn": 536,
+      "tn": 2396
+    },
+    "note": "Tick-level, fault scenarios only: alarm tick = positive, fault active (t >= 600) = ground-truth positive. Recall is dragged down by detection delay and by any fault the residual alarm cannot see; sensor_drift is scored as a fault even though the twin cannot distinguish it from a real leak by level alone (see SPEC.md). Nominal-scenario false alarms are reported per scenario, not here."
+  }
+}
